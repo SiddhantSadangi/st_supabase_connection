@@ -9,7 +9,7 @@ anyio==4.16.0
 attrs==26.1.0
 certifi==2026.11.20
 cffi==2.1.1
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
 click==8.5.1
 cryptography==50.0.2
 deprecation==2.1.0
@@ -29,7 +29,7 @@ MarkupSafe==3.0.4
 multidict==7.1.0
 narwhals==2.29.0
 numpy==2.5.2
-packaging==26.3
+packaging==26.4
 pandas==3.0.5
 pillow==13.0.0
 postgrest==2.33.0
