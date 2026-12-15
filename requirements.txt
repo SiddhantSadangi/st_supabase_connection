@@ -20,7 +20,7 @@ httpcore==1.0.9
 httptools==0.9.0
 httpx==0.28.1
 hyperframe==6.1.0
-idna==3.21
+idna==3.22
 itsdangerous==2.2.0
 Jinja2==3.1.6
 jsonschema==4.26.0
@@ -34,12 +34,12 @@ pandas==3.0.5
 pillow==13.0.0
 postgrest==2.33.0
 propcache==0.5.4
-protobuf==7.36.2
+protobuf==7.37.0
 pyarrow==25.0.1
 pycparser==3.11
 # Pydantic pins its exact compatible pydantic-core version; do not pin it separately.
 pydantic==2.14.4
-pydeck==0.9.3
+pydeck==0.9.4
 PyJWT==2.15.1
 python-dateutil==3.0.0
 python-multipart==0.0.32
