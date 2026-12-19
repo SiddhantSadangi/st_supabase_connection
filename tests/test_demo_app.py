@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import httpx
 from streamlit.testing.v1 import AppTest
 
 APP_PATH = Path(__file__).parents[1] / "demo" / "app.py"
@@ -155,6 +156,62 @@ class DemoAppTests(unittest.TestCase):
 
         app.segmented_control(key="connection_source").set_value("Demo project").run()
         self.assertEqual([item.value for item in app.error], [])
+
+    def test_demo_requires_live_database_and_storage_reads_before_connecting(self):
+        app = AppTest.from_file(str(APP_PATH), default_timeout=15)
+        app.secrets["connections"] = {
+            "supabase": {
+                "SUPABASE_URL": "https://demo.supabase.co",
+                "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_example",
+            }
+        }
+        app.run()
+        with (
+            patch("streamlit.connection", return_value=FakeConnection()) as connect,
+            patch("httpx.Client.send", side_effect=httpx.ConnectError("offline")) as send,
+        ):
+            with self.assertLogs("session_clients", level="WARNING") as logs:
+                app.button(key="connect_demo").click().run()
+            self.assertIn("service=database reason=ConnectError", logs.output[0])
+            self.assertNotIn("offline", logs.output[0])
+            self.assert_no_exceptions(app)
+            self.assertIn("unreachable", app.error[0].value)
+            self.assertIsNone(app.session_state["client"])
+
+            country = httpx.Response(200, json=[{"id": 1}])
+            for unavailable in (httpx.Response(503), httpx.Response(200, json=[])):
+                send.side_effect = [country, unavailable]
+                with self.assertLogs("session_clients", level="WARNING") as logs:
+                    app.button(key="connect_demo").click().run()
+                self.assertIn("service=storage", logs.output[0])
+                self.assertIn("storage", app.error[0].value)
+            connect.assert_not_called()
+
+            send.reset_mock()
+            send.side_effect = [country, httpx.Response(200, json=[{"id": "bucket1"}])]
+            app.button(key="connect_demo").click().run()
+            app.run()
+            self.assert_no_exceptions(app)
+            self.assertFalse(app.error)
+            self.assertEqual(app.session_state["project"], "demo")
+            self.assertEqual(
+                [call.args[0].url.path for call in send.call_args_list],
+                ["/rest/v1/countries", "/storage/v1/bucket"],
+            )
+
+    def test_custom_connection_does_not_require_demo_data(self):
+        app = AppTest.from_file(str(APP_PATH), default_timeout=15).run()
+        app.segmented_control(key="connection_source").set_value("Own project").run()
+        app.text_input(key="connect_custom_url").set_value("https://test-project.supabase.co")
+        app.text_input(key="connect_custom_key").set_value("sb_publishable_example")
+        with (
+            patch("streamlit.connection", return_value=FakeConnection()),
+            patch("httpx.Client.send") as send,
+        ):
+            next(button for button in app.button if button.label == "Connect project").click().run()
+            send.assert_not_called()
+        self.assert_no_exceptions(app)
+        self.assertEqual(app.session_state["project"], "custom")
 
     def test_demo_storage_read_renders_normalized_result(self):
         app, connection = self.connected_app()
