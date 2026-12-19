@@ -10,6 +10,7 @@ from collections.abc import Mapping, MutableMapping
 from typing import Any
 from urllib.parse import urlparse
 
+import httpx
 from streamlit.errors import StreamlitSecretNotFoundError
 
 _CUSTOM_CONNECTION_TOKEN_STATE_KEY = "_supabase_custom_connection_token"
@@ -66,6 +67,29 @@ def resolve_connection_credentials(
         )
 
     return url, key
+
+
+def check_demo_connection(url: str, key: str) -> str | None:
+    """Check the seeded demo reads without caching results or exposing credentials."""
+    try:
+        with httpx.Client(base_url=url, headers={"apikey": key}, timeout=5.0) as client:
+            for service, path in (
+                ("database", "rest/v1/countries?select=id&limit=1"),
+                ("storage", "storage/v1/bucket"),
+            ):
+                response = client.get(path)
+                if not response.is_success:
+                    return f"Demo {service} check failed (HTTP {response.status_code})."
+                items = response.json()
+                if not isinstance(items, list) or not items:
+                    return f"No demo {service} data is accessible."
+    except httpx.TimeoutException:
+        return "The demo project took too long to respond."
+    except httpx.RequestError:
+        return "The demo project is unreachable. It may be paused or restarting."
+    except (httpx.InvalidURL, ValueError):
+        return "The demo connection could not be verified."
+    return None
 
 
 def _credential_fingerprint(url: str, key: str) -> str:

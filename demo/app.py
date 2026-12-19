@@ -9,6 +9,7 @@ import streamlit as st
 from auth_workspace import render_auth_workspace
 from database_workspace import render_database_workspace
 from session_clients import (
+    check_demo_connection,
     custom_connection_name,
     resolve_connection_credentials,
     validate_project_url,
@@ -91,6 +92,15 @@ def _connect(
     ttl: int | None,
     project: str,
 ) -> None:
+    if project == "demo":
+        with st.spinner("Checking demo database and storage…"):
+            error = check_demo_connection(url, key)
+        if error:
+            st.session_state["_connection_error"] = {
+                "summary": f"{error} Try again in a moment or choose **Own project**.",
+            }
+            return
+
     try:
         name = (
             "supabase"
@@ -130,7 +140,10 @@ def _connect(
     st.session_state.pop("_connection_error", None)
     if project == "custom":
         st.session_state["_clear_connection_form"] = True
-    st.toast("Supabase project connected", icon=":material/check_circle:")
+    st.toast(
+        "Demo project connected" if project == "demo" else "Supabase client ready",
+        icon=":material/check_circle:",
+    )
     st.rerun()
 
 
@@ -153,7 +166,7 @@ def _render_sidebar() -> None:
         if st.session_state["client"] is not None:
             with st.container(border=True):
                 st.badge(
-                    "Connected",
+                    "Connected" if st.session_state["project"] == "demo" else "Client ready",
                     color="green",
                     icon=":material/check_circle:",
                 )
@@ -255,8 +268,8 @@ def _render_connect_page() -> None:
         with st.container(border=True):
             st.subheader("Explore safely", anchor=False)
             st.caption(
-                "The shared project exposes seeded Storage and Database reads. "
-                "Mutations and outbound Auth email are hidden."
+                "Connecting checks access to sample countries and Storage buckets. "
+                "Writes and outbound Auth emails are disabled in this demo."
             )
             with st.expander("Connection settings", icon=":material/settings:"):
                 ttl_seconds = st.number_input(
@@ -361,7 +374,10 @@ def _render_workspace() -> None:
 
     project_label = st.session_state["project_label"]
     with st.container(border=True):
-        st.markdown(f"**Connected to {project_label}**")
+        if st.session_state["project"] == "demo":
+            st.markdown(f"**Connected to {project_label}**")
+        else:
+            st.markdown(f"**Client ready for {project_label}**")
         st.caption(
             "Queries use a browser-session client; publishable-key permissions and "
             "Row Level Security remain in force."
