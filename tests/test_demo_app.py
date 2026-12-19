@@ -170,7 +170,10 @@ class DemoAppTests(unittest.TestCase):
             patch("streamlit.connection", return_value=FakeConnection()) as connect,
             patch("httpx.Client.send", side_effect=httpx.ConnectError("offline")) as send,
         ):
-            app.button(key="connect_demo").click().run()
+            with self.assertLogs("session_clients", level="WARNING") as logs:
+                app.button(key="connect_demo").click().run()
+            self.assertIn("service=database reason=ConnectError", logs.output[0])
+            self.assertNotIn("offline", logs.output[0])
             self.assert_no_exceptions(app)
             self.assertIn("unreachable", app.error[0].value)
             self.assertIsNone(app.session_state["client"])
@@ -178,7 +181,9 @@ class DemoAppTests(unittest.TestCase):
             country = httpx.Response(200, json=[{"id": 1}])
             for unavailable in (httpx.Response(503), httpx.Response(200, json=[])):
                 send.side_effect = [country, unavailable]
-                app.button(key="connect_demo").click().run()
+                with self.assertLogs("session_clients", level="WARNING") as logs:
+                    app.button(key="connect_demo").click().run()
+                self.assertIn("service=storage", logs.output[0])
                 self.assertIn("storage", app.error[0].value)
             connect.assert_not_called()
 

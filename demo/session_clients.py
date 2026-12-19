@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import logging
 import uuid
 from collections.abc import Mapping, MutableMapping
 from typing import Any
@@ -14,6 +15,7 @@ import httpx
 from streamlit.errors import StreamlitSecretNotFoundError
 
 _CUSTOM_CONNECTION_TOKEN_STATE_KEY = "_supabase_custom_connection_token"
+_LOGGER = logging.getLogger(__name__)
 
 
 def _mapping_value(mapping: Mapping[str, Any] | None, key: str) -> Any:
@@ -71,6 +73,7 @@ def resolve_connection_credentials(
 
 def check_demo_connection(url: str, key: str) -> str | None:
     """Check the seeded demo reads without caching results or exposing credentials."""
+    service = "configuration"
     try:
         with httpx.Client(base_url=url, headers={"apikey": key}, timeout=5.0) as client:
             for service, path in (
@@ -79,15 +82,20 @@ def check_demo_connection(url: str, key: str) -> str | None:
             ):
                 response = client.get(path)
                 if not response.is_success:
+                    _LOGGER.warning(
+                        "Demo check failed service=%s status=%d", service, response.status_code
+                    )
                     return f"Demo {service} check failed (HTTP {response.status_code})."
                 items = response.json()
                 if not isinstance(items, list) or not items:
+                    _LOGGER.warning("Demo check failed service=%s reason=no_data", service)
                     return f"No demo {service} data is accessible."
-    except httpx.TimeoutException:
-        return "The demo project took too long to respond."
-    except httpx.RequestError:
-        return "The demo project is unreachable. It may be paused or restarting."
-    except (httpx.InvalidURL, ValueError):
+    except (httpx.RequestError, httpx.InvalidURL, ValueError) as exc:
+        _LOGGER.warning("Demo check failed service=%s reason=%s", service, type(exc).__name__)
+        if isinstance(exc, httpx.TimeoutException):
+            return "The demo project took too long to respond."
+        if isinstance(exc, httpx.RequestError):
+            return "The demo project is unreachable. It may be paused or restarting."
         return "The demo connection could not be verified."
     return None
 
