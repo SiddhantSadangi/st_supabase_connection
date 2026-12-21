@@ -5,7 +5,7 @@ All notable changes to `st-supabase-connection` are documented here. This projec
 
 ## [Unreleased]
 
-Planned for 2.2.2.
+## [2.2.2] - 2026-12-21
 
 ### Changed
 
@@ -133,6 +133,7 @@ response = supabase.table("private_profiles").select("*").execute()
 For user-facing apps, prefer `SUPABASE_PUBLISHABLE_KEY`. The legacy `SUPABASE_KEY` name remains
 supported, so renaming it is recommended but not required for 2.2.0.
 
-[Unreleased]: https://github.com/SiddhantSadangi/st_supabase_connection/compare/v2.2.1...HEAD
+[Unreleased]: https://github.com/SiddhantSadangi/st_supabase_connection/compare/v2.2.2...HEAD
+[2.2.2]: https://github.com/SiddhantSadangi/st_supabase_connection/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/SiddhantSadangi/st_supabase_connection/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/SiddhantSadangi/st_supabase_connection/compare/v2.1.3...v2.2.0
