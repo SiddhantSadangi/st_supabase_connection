@@ -5,6 +5,23 @@ All notable changes to `st-supabase-connection` are documented here. This projec
 
 ## [Unreleased]
 
+Planned for 2.2.2.
+
+### Changed
+
+- Constrained Supabase Python to `>=2.22.0,<3` to keep installations on the tested SDK major version. The connector API and minimum runtime versions are unchanged.
+- Raised the setuptools minimum for source builds to 84.2.1. Wheel installs are unaffected by this build requirement.
+- Included the demo modules and requirements file needed to run the bundled tests from the source distribution. The wheel still contains only the connector and its metadata.
+
+### Upgrade note
+
+- Avoid pinning the yanked `supabase==2.22.0` by itself. Use `supabase>=2.22.3,<3` for new installs or keep the matching 2.22.0 SDK components locked together.
+
+### Demo
+
+- The shared demo checks access to sample countries and Storage buckets before showing **Connected**. Failed checks can be retried. Custom projects show **Client ready** without requiring sample data.
+- Moved the pinned Python 3.12 demo environment to the repository root and updated CI to test it against the checked-out connector. These pins apply only to the demo.
+
 ## [2.2.1] - 2026-09-06
 
 ### Changed
