@@ -201,6 +201,14 @@ Because `session_client()` returns the complete Supabase Python client, it can a
 
 ## Upgrading
 
+### 2.2.2
+
+Starting with 2.2.2, the connector requires `supabase>=2.22.0,<3` so new installs stay on the tested SDK major version. Apps using a supported 2.x release need no code changes. The connector API and minimum runtime versions are unchanged.
+
+If you pin the SDK, avoid pinning `supabase==2.22.0` on its own. [PyPI marks that release as yanked](https://pypi.org/project/supabase/2.22.0/) because it can pull incompatible components. Use `supabase>=2.22.3,<3` for fresh installs or keep all six SDK packages locked together if you must stay on 2.22.0.
+
+Source builds now require `setuptools>=84.2.1`. This build requirement does not apply when installing the wheel.
+
 ### 2.2.1
 
 This patch fixes Storage cache isolation between projects and credentials, prevents `execute_query()` from caching writes, and returns independent copies of cached read responses. No public methods are removed and dependency minimums are unchanged.
@@ -209,7 +217,7 @@ This patch fixes Storage cache isolation between projects and credentials, preve
 
 ### From 2.1.x to 2.2.x
 
-Version 2.2.0 requires Python 3.10+, Streamlit 1.62.0+, and Supabase Python >=2.22.0, <3.
+Version 2.2.0 introduced minimum versions of Python 3.10, Streamlit 1.62.0, and Supabase Python 2.22.0.
 
 Apps using Auth should replace process-shared access:
 

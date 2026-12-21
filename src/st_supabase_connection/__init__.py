@@ -20,7 +20,7 @@ from streamlit.connections import BaseConnection
 from supabase import Client, create_client
 from supabase_auth.types import AuthResponse, SignInWithPasswordCredentials
 
-__version__ = "2.2.1"
+__version__ = "2.2.2"
 
 _DEFAULT_MIME_TYPE = "application/octet-stream"
 _MAX_CACHE_ENTRIES = 128
