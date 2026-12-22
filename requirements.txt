@@ -34,7 +34,7 @@ pandas==3.0.5
 pillow==13.0.0
 postgrest==2.33.0
 propcache==0.5.4
-protobuf==7.37.0
+protobuf==7.37.1
 pyarrow==25.0.1
 pycparser==3.11
 # Pydantic pins its exact compatible pydantic-core version; do not pin it separately.
@@ -59,7 +59,7 @@ toml==0.10.2
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
-urllib3==2.8.0
+urllib3==2.8.1
 uvicorn==0.54.0
 watchdog==6.0.0
 # realtime 2.33.0 requires websockets>=11,<16; update with the Supabase SDK cohort.
