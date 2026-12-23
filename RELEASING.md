@@ -3,6 +3,10 @@
 The release workflow uses PyPI Trusted Publishing. It does not need a PyPI username,
 password, or long-lived API token.
 
+Replace `X.Y.Z` in the examples with the value of `__version__` in
+[`src/st_supabase_connection/__init__.py`](src/st_supabase_connection/__init__.py)
+at the release commit. Use the bare version for pip and `vX.Y.Z` for the GitHub tag.
+
 ## One-time setup
 
 1. Merge `.github/workflows/publish_PYPI_each_tag.yml` into the default branch.
@@ -31,17 +35,19 @@ corresponding jobs can authenticate.
 1. Open **Actions > Publish Python package > Run workflow** on the default branch.
 2. The workflow runs all library and demo tests, builds and validates both distributions,
    and publishes only to TestPyPI.
-3. Verify the uploaded version in a clean environment:
+3. In a clean virtual environment, start in an empty directory. Download the exact
+   wheel from TestPyPI, then install it with dependencies from PyPI.
 
    ```bash
-   python -m pip install \
+   python -m pip download --no-deps --only-binary=:all: \
      --index-url https://test.pypi.org/simple/ \
-     --extra-index-url https://pypi.org/simple/ \
-     st-supabase-connection==2.2.0
+     "st-supabase-connection==X.Y.Z"
+   python -m pip install --index-url https://pypi.org/simple/ ./st_supabase_connection-*.whl
+   python -m pip check
    ```
 
-TestPyPI does not allow replacing a file with the same project name and version. Bump the
-version before rerunning if `2.2.0` has already been uploaded there.
+TestPyPI does not allow replacing an uploaded file. If you need to upload a new
+build of a version already on TestPyPI, bump `__version__` before rerunning the workflow.
 
 ## Publish to PyPI
 
@@ -58,10 +64,15 @@ AppTest covers server-side state transitions but is not a substitute for checkin
 the actual dialog lifecycle and layout in a browser.
 
 1. Confirm CI passes on the release commit.
-2. Confirm `src/st_supabase_connection/__init__.py` contains the intended version.
-3. Create and publish a GitHub Release using the matching tag, such as `v2.2.0`.
+2. Confirm `__version__` matches the intended release version.
+3. Create and publish a GitHub Release for that commit with the tag `vX.Y.Z`.
 4. Approve the `pypi` environment deployment after reviewing the build job.
-5. Verify the release on PyPI and install it in a clean environment.
+5. Verify the release on PyPI in a fresh virtual environment.
 
-The workflow rejects a GitHub Release whose tag does not match the package version. Both
-`2.2.0` and `v2.2.0` tag formats are accepted.
+   ```bash
+   python -m pip install --index-url https://pypi.org/simple/ "st-supabase-connection==X.Y.Z"
+   python -m pip check
+   ```
+
+The workflow accepts both `vX.Y.Z` and `X.Y.Z`. Before uploading to PyPI, it strips
+an optional leading `v` and checks that the result matches `__version__` exactly.
