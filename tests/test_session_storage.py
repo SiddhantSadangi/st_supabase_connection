@@ -6,6 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from PIL import Image
+
 DEMO_PATH = Path(__file__).parents[1] / "demo"
 sys.path.insert(0, str(DEMO_PATH))
 
@@ -114,6 +116,24 @@ class SessionStorageTests(unittest.TestCase):
             b"image-bytes",
             file_options={"content-type": "image/png"},
         )
+
+    def test_integer_tiff_transfers_as_bytes_without_image_processing(self):
+        uploaded = UploadedFile()
+        uploaded.name = "scan.tiff"
+        uploaded.type = "image/tiff"
+        Image.new("I", (2, 2), 42).save(uploaded, format="TIFF")
+        payload = uploaded.getvalue()
+        self.bucket_api.download.return_value = payload
+
+        with patch.object(Image, "open") as open_image:
+            self.storage.upload("private", uploaded, uploaded.name, overwrite=False)
+            self.storage.upload_to_signed_url("private", uploaded.name, "token", uploaded)
+            downloaded = self.storage.download("private", uploaded.name)
+
+        open_image.assert_not_called()
+        self.assertEqual(self.bucket_api.upload.call_args.kwargs["file"], payload)
+        self.assertEqual(self.bucket_api.upload_to_signed_url.call_args.args[2], payload)
+        self.assertEqual(downloaded, (uploaded.name, uploaded.type, payload))
 
     def test_paths_must_name_a_file(self):
         with self.assertRaisesRegex(ValueError, "including the file name"):
