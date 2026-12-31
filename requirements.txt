@@ -35,7 +35,7 @@ pillow==13.0.0
 postgrest==2.33.0
 propcache==0.5.4
 protobuf==7.37.1
-pyarrow==25.0.1
+pyarrow==26.0.1
 pycparser==3.11
 # Pydantic pins its exact compatible pydantic-core version; do not pin it separately.
 pydantic==2.14.4
